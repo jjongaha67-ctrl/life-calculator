@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <title>초간단 생활계산기</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%234F46E5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237C3AED%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2242%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2238%22%20width%3D%2276%22%20height%3D%22104%22%20rx%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%228%22%2F%3E%3Crect%20x%3D%2266%22%20y%3D%2253%22%20width%3D%2248%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M72%2088h5m26%200h5m-36%2015h5m26%200h5m-36%2015h5m26%200h5%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%234F46E5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237C3AED%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2242%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2238%22%20width%3D%2276%22%20height%3D%22104%22%20rx%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%228%22%2F%3E%3Crect%20x%3D%2266%22%20y%3D%2253%22%20width%3D%2248%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M72%2088h5m26%200h5m-36%2015h5m26%200h5m-36%2015h5m26%200h5%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <script>
+    try {
+      const theme = localStorage.getItem('life-calculator-theme');
+      if (theme === 'dark' || (theme === null && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #F4F6F9;
+      --surface: #FFFFFF;
+      --field: #F5F6FA;
+      --line: #E9EAF2;
+      --text: #1B2035;
+      --muted: #555E77;
+      --placeholder: #69728C;
+      --accent: #4F46E5;
+      --accent-text: #473DC8;
+      --tint: #EFEDFF;
+      --error: #A7294A;
+      --gradient: linear-gradient(115deg, #4F46E5, #7C3AED);
+      --shadow: 0 16px 45px #2528630b, 0 2px 8px #25286305;
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #141522;
+      --surface: #1D2032;
+      --field: #25283D;
+      --line: #343851;
+      --text: #F2F2FC;
+      --muted: #BCC1D7;
+      --placeholder: #A8ADC8;
+      --accent: #A9A2FF;
+      --accent-text: #C7BFFF;
+      --tint: #35305B;
+      --error: #FF9EB4;
+      --shadow: 0 16px 40px #08091638;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-width: 280px;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button, .input-wrap { transition: background-color 150ms, border-color 150ms, box-shadow 150ms, transform 150ms; }
+    button:active:not(:disabled) { transform: scale(.96); }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    button:disabled { cursor: default; }
+    button:disabled, input::placeholder { opacity: 1; }
+    h1, p { margin: 0; }
+
+    .app {
+      width: min(100%, 597px);
+      margin: auto;
+      padding: clamp(24px, 6.7vw, 68px) clamp(14px, 4.6vw, 24px) 36px;
+    }
+
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+    .identity { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 5px 12px #5b45df42;
+    }
+    .calculator-icon { position: relative; width: 17px; height: 22px; border: 1.6px solid; border-radius: 4px; }
+    .calculator-icon::before { content: ""; position: absolute; inset: 3px 3px auto; height: 3px; border-radius: 1px; background: currentColor; }
+    .calculator-icon::after {
+      content: ""; position: absolute; top: 9px; left: 3px; width: 3px; height: 3px; border-radius: 1px;
+      background: currentColor; box-shadow: 6px 0, 0 5px, 6px 5px;
+    }
+    h1 { font-size: clamp(1.18rem, 5vw, 1.65rem); font-weight: 800; letter-spacing: -.055em; line-height: 1.2; }
+    .theme-toggle {
+      flex: 0 0 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px #1e23420a;
+    }
+    .theme-toggle:hover { background: var(--tint); }
+    .moon { width: 16px; height: 16px; border-radius: 50%; box-shadow: -4px 3px 0 0 currentColor; translate: 2px -2px; }
+    .sun { display: none; font-size: 1.35rem; line-height: 1; }
+    [data-theme="dark"] .moon { display: none; }
+    [data-theme="dark"] .sun { display: inline; }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      padding: 5px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+    .tab {
+      flex: 1 0 auto;
+      min-height: 46px;
+      padding: 8px clamp(8px, 2.6vw, 15px);
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .94rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tab:focus-visible { outline-offset: -3px; }
+    .tab:not([aria-selected="true"]):hover { background: var(--field); }
+    .tab[aria-selected="true"] { background: var(--gradient); color: white; box-shadow: 0 4px 9px #5645de38; }
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--field);
+    }
+    .subtab {
+      min-height: 44px;
+      padding: 4px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 750;
+    }
+    .subtab[aria-selected="true"] {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--accent-text);
+      box-shadow: 0 2px 5px #15133112;
+    }
+
+    .panel {
+      padding: clamp(15px, 4.8vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      animation: enter 190ms ease-out both;
+    }
+    [data-tone="unit"] { --accent: #007D80; --accent-text: #006B6F; --tint: #E2F7F4; }
+    [data-tone="loan"] { --accent: #2662CB; --accent-text: #2254AF; --tint: #E8F0FF; }
+    [data-tone="fee"] { --accent: #9A4385; --accent-text: #853674; --tint: #FAEAF5; }
+    [data-theme="dark"] [data-tone="unit"] { --accent: #73E1D6; --accent-text: #A5EEE7; --tint: #204147; }
+    [data-theme="dark"] [data-tone="loan"] { --accent: #96BAFF; --accent-text: #B8D1FF; --tint: #2A3A61; }
+    [data-theme="dark"] [data-tone="fee"] { --accent: #F2A9DC; --accent-text: #F8BCE8; --tint: #51324F; }
+    @keyframes enter { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .discount-fields { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .stack { display: grid; gap: 15px; }
+    label { display: block; margin: 0 0 8px 2px; color: var(--text); font-size: .9rem; font-weight: 700; }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 60px;
+      padding: 0 clamp(8px, 2.9vw, 14px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--field);
+    }
+    .input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint); }
+    .input-wrap:has(input[aria-invalid="true"]) { border-color: var(--error); }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: clamp(1.125rem, 4.9vw, 1.5rem);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.045em;
+    }
+    input::placeholder { color: var(--placeholder); font-weight: 550; }
+    .unit { flex: none; color: var(--muted); font-size: .88rem; font-weight: 650; }
+    select { font: inherit; cursor: pointer; }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 15px;
+      top: calc(50% - 5px);
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .select {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 29px 0 12px;
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--field);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 650;
+    }
+    .select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #repayment { min-height: 60px; }
+    .input-unit { flex: 0 0 75px; }
+    .input-unit .select { min-height: 44px; padding-left: 8px; font-size: .875rem; border: 0; }
+    .input-unit::after { right: 9px; width: 7px; height: 7px; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      padding: 9px 10px;
+      min-height: 44px;
+      border-radius: 11px;
+      background: var(--tint);
+      color: var(--accent-text);
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .choice input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); }
+    .choice input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .error { color: var(--error); margin-top: 8px; font-size: .875rem; }
+    .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .quick button {
+      min-height: 44px;
+      padding: 4px clamp(9px, 3.1vw, 15px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--field);
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .quick button:hover { background: var(--tint); color: var(--accent-text); }
+    .quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent-text); }
+    .amount-quick { gap: 5px; margin-top: 8px; }
+    .amount-quick button { min-height: 44px; padding-inline: 8px; font-size: .8125rem; }
+    .rent-quick { grid-column: 1 / -1; margin-top: 0; }
+    .rent-monthly { grid-area: 1 / 2; }
+
+    .result {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-top: 24px;
+      padding: clamp(15px, 4.7vw, 25px);
+      border-radius: 20px;
+      background: var(--gradient);
+      color: #FFFFFF;
+      box-shadow: 0 9px 17px #6247df34;
+    }
+    .result::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -112px;
+      right: -96px;
+      width: 252px;
+      aspect-ratio: 1;
+      border: 1px solid #ffffff25;
+      border-radius: 50%;
+      box-shadow: 0 0 0 23px #ffffff0b, 0 0 0 48px #ffffff09, 0 0 0 74px #ffffff08;
+      pointer-events: none;
+    }
+    .result-label { color: #FFFFFF; font-size: .94rem; font-weight: 650; }
+    .result-line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 4px; }
+    .amount {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 5px;
+      max-width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    .amount output {
+      max-width: 100%;
+      font-size: clamp(2rem, 9vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -.06em;
+      overflow-wrap: anywhere;
+    }
+    .amount span { font-size: 1.05rem; font-weight: 650; }
+    .copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 4px 10px;
+      border: 1px solid #fff7;
+      border-radius: 11px;
+      background: #ffffff19;
+      color: white;
+      font-size: .875rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .copy:hover:not(:disabled) { background: #ffffff38; }
+    .copy:focus-visible { outline-color: white; }
+    .copy:disabled { color: #eeeaff; background: #ffffff10; border-color: #ffffff50; }
+    .copy-icon { position: relative; width: 14px; height: 15px; }
+    .copy-icon::before, .copy-icon::after { content: ""; position: absolute; width: 8px; height: 10px; border: 1px solid; border-radius: 2px; }
+    .copy-icon::before { top: 1px; left: 1px; clip-path: inset(0 0 3px 0); }
+    .copy-icon::after { bottom: 1px; right: 1px; }
+    .savings-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 13px; padding-top: 13px; border-top: 1px solid #fff5; }
+    .savings {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 7px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #ffffff23;
+      font-size: .875rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .savings output { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .result-details { display: grid; gap: 10px; margin: 13px 0 0; padding: 13px 0 0; border-top: 1px solid #fff5; }
+    .result-details div { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+    .result-details dt { font-size: .875rem; font-weight: 650; }
+    .result-details dd { margin: 0; font-size: .94rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .note { color: var(--muted); font-size: .875rem; line-height: 1.55; }
+    .source { margin-top: 15px; }
+    .source a { color: var(--accent-text); text-underline-offset: 3px; }
+    .schedule { margin-top: 17px; border: 1px solid var(--line); border-radius: 16px; }
+    .schedule summary {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 15px;
+      background: var(--field);
+      color: var(--text);
+      font-size: .9375rem;
+      font-weight: 750;
+      cursor: pointer;
+      list-style: none;
+      transition: background-color 150ms, transform 150ms;
+    }
+    .schedule summary::-webkit-details-marker { display: none; }
+    .schedule summary::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-right: 2px;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform 150ms;
+    }
+    .schedule[open] summary { border-radius: 15px 15px 0 0; }
+    .schedule[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .schedule summary:hover { background: var(--tint); }
+    .schedule summary:active { transform: scale(.99); }
+    .schedule summary:focus-visible, .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .schedule-body { padding: 12px; animation: enter 190ms ease-out both; }
+    .table-scroll {
+      overflow: auto;
+      max-height: min(50vh, 350px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .schedule table {
+      width: 100%;
+      border-spacing: 0;
+      white-space: nowrap;
+      font-size: .875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .schedule th, .schedule td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+    .schedule th:first-child, .schedule td:first-child { text-align: left; }
+    .schedule thead th { position: sticky; top: 0; z-index: 1; background: var(--field); color: var(--text); }
+    .schedule tbody tr:nth-child(even) { background: var(--field); }
+    .schedule tbody tr:last-child td { border-bottom: 0; }
+    .schedule-more, .schedule-download {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--tint);
+      color: var(--accent-text);
+      font-size: .9rem;
+      font-weight: 750;
+    }
+    .schedule-download { margin-top: 14px; }
+    .schedule-download:disabled { background: var(--field); color: var(--muted); }
+    .table-note { display: flex; justify-content: space-between; gap: 3px 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .swipe-note { display: none; }
+    @media (max-width: 440px) {
+      .swipe-note { display: block; margin-bottom: 7px; }
+    }
+    @media (max-width: 380px) {
+      #rent-fields { grid-template-columns: 1fr; }
+      .rent-monthly { grid-area: auto; }
+    }
+    .formula { margin-top: 15px; text-align: center; font-size: .875rem; color: var(--muted); }
+    .toast {
+      position: fixed;
+      z-index: 2;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      width: max-content;
+      max-width: calc(100% - 28px);
+      padding: 12px 20px;
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.9);
+      color: white;
+      box-shadow: 0 8px 25px #11162940;
+      font-size: .9375rem;
+      font-weight: 650;
+      text-align: center;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <div class="identity">
+        <span class="brand-icon" aria-hidden="true"><span class="calculator-icon"></span></span>
+        <h1>초간단 생활계산기</h1>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드" aria-pressed="false">
+        <span class="moon" aria-hidden="true"></span><span class="sun" aria-hidden="true">☀</span>
+      </button>
+    </header>
+
+    <div class="tabs" id="main-tabs" role="tablist" aria-label="계산기 선택">
+      <button class="tab" type="button" role="tab" id="discount-tab" aria-controls="discount-panel" aria-selected="true">할인·퍼센트</button>
+      <button class="tab" type="button" role="tab" id="unit-tab" aria-controls="unit-panel" aria-selected="false" tabindex="-1">단위 변환</button>
+      <button class="tab" type="button" role="tab" id="loan-tab" aria-controls="loan-panel" aria-selected="false" tabindex="-1">대출 이자</button>
+      <button class="tab" type="button" role="tab" id="fee-tab" aria-controls="fee-panel" aria-selected="false" tabindex="-1">중개수수료</button>
+    </div>
+
+    <section class="panel" id="discount-panel" role="tabpanel" aria-labelledby="discount-tab">
+      <div class="fields discount-fields">
+        <div>
+          <label for="price">원래 가격</label>
+          <div class="input-wrap">
+            <input id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="price-error">
+            <span class="unit" aria-hidden="true">원</span>
+          </div>
+          <p class="error" id="price-error" hidden>원 단위 정수를 입력해 주세요. (최대 12자리)</p>
+        </div>
+        <div>
+          <label for="rate">할인율(%)</label>
+          <div class="input-wrap">
+            <input id="rate" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="rate-error">
+            <span class="unit" aria-hidden="true">%</span>
+          </div>
+          <p class="error" id="rate-error" hidden>0~100 사이의 숫자를 입력해 주세요.</p>
+        </div>
+      </div>
+      <div class="quick" role="group" aria-label="할인율 빠른 선택">
+        <button type="button" data-rate="10" aria-pressed="false">10%</button>
+        <button type="button" data-rate="20" aria-pressed="false">20%</button>
+        <button type="button" data-rate="30" aria-pressed="false">30%</button>
+        <button type="button" data-rate="50" aria-pressed="false">50%</button>
+      </div>
+
+      <div class="result">
+        <p class="result-label" id="payment-label">최종 결제 금액</p>
+        <div class="result-line">
+          <div class="amount"><output id="payment" for="price rate" aria-labelledby="payment-label">0</output><span>원</span></div>
+          <button class="copy" type="button" data-copy="payment" disabled>
+            <span class="copy-icon" aria-hidden="true"></span>결과 복사하기
+          </button>
+        </div>
+        <div class="savings-row">
+          <div class="savings"><span id="savings-label">절약 금액</span><output id="savings" for="price rate" aria-labelledby="savings-label">0</output><span>원</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="unit-panel" data-tone="unit" role="tabpanel" aria-labelledby="unit-tab" hidden>
+      <div class="subtabs" id="unit-tabs" role="tablist" aria-label="변환 단위 선택">
+        <button class="subtab" type="button" role="tab" id="area-tab" aria-controls="area-panel" aria-selected="true">평수</button>
+        <button class="subtab" type="button" role="tab" id="length-tab" aria-controls="length-panel" aria-selected="false" tabindex="-1">길이</button>
+        <button class="subtab" type="button" role="tab" id="weight-tab" aria-controls="weight-panel" aria-selected="false" tabindex="-1">무게</button>
+      </div>
+      <div id="conversion-panels"></div>
+    </section>
+
+    <section class="panel" id="loan-panel" data-tone="loan" role="tabpanel" aria-labelledby="loan-tab" hidden>
+      <div class="stack">
+        <div>
+          <label for="principal">대출 원금</label>
+          <div class="input-wrap">
+            <input id="principal" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="principal-error">
+            <div class="select-wrap input-unit">
+              <select class="select" id="principal-unit" aria-label="대출 원금 단위">
+                <option value="10000">만원</option>
+                <option value="1">원</option>
+              </select>
+            </div>
+          </div>
+          <div class="quick amount-quick" id="principal-chips" role="group" aria-label="대출 원금 빠른 입력">
+            <button type="button" data-add-won="1000000">+100만원</button>
+            <button type="button" data-add-won="10000000">+1,000만원</button>
+            <button type="button" data-add-won="100000000">+1억원</button>
+            <button type="button" data-add-won="0">초기화</button>
+          </div>
+          <p class="error" id="principal-error" hidden>원 단위로 환산해 1원 이상 입력해 주세요. (최대 12자리)</p>
+        </div>
+        <div class="fields">
+          <div>
+            <label for="annual-rate">연 이자율(%)</label>
+            <div class="input-wrap">
+              <input id="annual-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="annual-rate-error">
+              <span class="unit" aria-hidden="true">%</span>
+            </div>
+            <p class="error" id="annual-rate-error" hidden>0~100 사이의 숫자를 입력해 주세요.</p>
+          </div>
+          <div>
+            <label for="repayment">상환 방식</label>
+            <div class="select-wrap">
+              <select class="select" id="repayment">
+                <option value="annuity">원리금균등</option>
+                <option value="principal">원금균등</option>
+                <option value="balloon">만기일시</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="fields">
+            <div>
+              <label for="loan-years">대출 기간(년)</label>
+              <div class="input-wrap">
+                <input id="loan-years" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="duration-error">
+                <span class="unit" aria-hidden="true">년</span>
+              </div>
+            </div>
+            <div>
+              <label for="loan-months">대출 기간(개월)</label>
+              <div class="input-wrap">
+                <input id="loan-months" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="duration-error">
+                <span class="unit" aria-hidden="true">개월</span>
+              </div>
+            </div>
+          </div>
+          <p class="error" id="duration-error" hidden>년과 개월을 정수로 입력해 주세요. 합산 기간은 1~1,200개월이에요.</p>
+        </div>
+      </div>
+      <div class="result">
+        <p class="result-label" id="loan-average-label">월 평균 상환액</p>
+        <div class="result-line">
+          <div class="amount"><output id="loan-average" aria-labelledby="loan-average-label">0</output><span>원</span></div>
+          <button class="copy" type="button" data-copy="loan-average" disabled>
+            <span class="copy-icon" aria-hidden="true"></span>결과 복사하기
+          </button>
+        </div>
+        <dl class="result-details">
+          <div><dt id="loan-interest-label">총 대출 이자</dt><dd><output id="loan-interest" aria-labelledby="loan-interest-label">0</output> 원</dd></div>
+          <div><dt id="loan-total-label">총 상환 금액</dt><dd><output id="loan-total" aria-labelledby="loan-total-label">0</output> 원</dd></div>
+          <div id="loan-balloon-row" hidden><dt id="loan-balloon-label">만기 달 상환액</dt><dd><output id="loan-balloon" aria-labelledby="loan-balloon-label">0</output> 원</dd></div>
+        </dl>
+      </div>
+      <button class="schedule-download" id="schedule-download" type="button" disabled>엑셀(CSV) 다운로드</button>
+      <details class="schedule" id="loan-schedule">
+        <summary>회차별 상환 내역 보기</summary>
+        <div class="schedule-body">
+          <p class="note" id="schedule-empty">대출 원금, 이자율, 기간을 입력하면 상환 내역이 표시돼요.</p>
+          <div id="schedule-data" hidden>
+            <div class="table-note note"><span id="schedule-count"></span><span>금액 단위 · 원</span></div>
+            <p class="swipe-note note">표를 좌우로 밀어 나머지 열을 볼 수 있어요.</p>
+            <div class="table-scroll" id="schedule-table" tabindex="0" role="region" aria-label="회차별 상환 내역 표">
+              <table aria-label="회차별 상환 내역">
+                <thead>
+                  <tr><th scope="col">회차</th><th scope="col">월 상환금</th><th scope="col">납입원금</th><th scope="col">대출이자</th><th scope="col">남은 잔액</th></tr>
+                </thead>
+                <tbody id="schedule-rows"></tbody>
+              </table>
+            </div>
+            <button class="schedule-more" id="schedule-more" type="button" aria-controls="schedule-rows" aria-expanded="false" hidden>전체 회차 더보기</button>
+          </div>
+        </div>
+      </details>
+      <p class="note source" id="loan-note">고정금리와 월 단위 납입을 가정한 예상 금액이에요.</p>
+    </section>
+
+    <section class="panel" id="fee-panel" data-tone="fee" role="tabpanel" aria-labelledby="fee-tab" hidden>
+      <div class="stack">
+        <div class="fields">
+          <div>
+            <label for="transaction">거래 유형</label>
+            <div class="select-wrap">
+              <select class="select" id="transaction">
+                <option value="sale">매매</option>
+                <option value="deposit">전세</option>
+                <option value="rent">월세</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="property">주택 유형</label>
+            <div class="select-wrap">
+              <select class="select" id="property">
+                <option value="home">주택</option>
+                <option value="studio">오피스텔</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <label class="choice" id="office-criteria" hidden>
+          <input id="office-qualifies" type="checkbox" checked>
+          전용 85㎡ 이하, 상·하수도와 전용 입식 부엌·수세식 화장실·목욕시설 구비
+        </label>
+        <div id="sale-fields">
+          <label for="transaction-amount" id="transaction-label">매매가</label>
+          <div class="input-wrap">
+            <input id="transaction-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="transaction-error">
+            <span class="unit" aria-hidden="true">원</span>
+          </div>
+          <div class="quick amount-quick" id="transaction-chips" role="group" aria-label="매매가 또는 전세 보증금 빠른 입력">
+            <button type="button" data-add-won="10000000">+1,000만</button>
+            <button type="button" data-add-won="100000000">+1억</button>
+            <button type="button" data-add-won="0">초기화</button>
+          </div>
+          <p class="error" id="transaction-error" hidden>원 단위 정수를 입력해 주세요. (최대 12자리)</p>
+        </div>
+        <div class="fields" id="rent-fields" hidden>
+          <div>
+            <label for="rent-deposit">보증금</label>
+            <div class="input-wrap">
+              <input id="rent-deposit" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="rent-error">
+              <span class="unit" aria-hidden="true">원</span>
+            </div>
+          </div>
+          <div class="quick amount-quick rent-quick" id="rent-deposit-chips" role="group" aria-label="월세 보증금 빠른 입력">
+            <button type="button" data-add-won="10000000">+1,000만</button>
+            <button type="button" data-add-won="100000000">+1억</button>
+            <button type="button" data-add-won="0">초기화</button>
+          </div>
+          <div class="rent-monthly">
+            <label for="monthly-rent">월세</label>
+            <div class="input-wrap">
+              <input id="monthly-rent" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="rent-error">
+              <span class="unit" aria-hidden="true">원</span>
+            </div>
+          </div>
+        </div>
+        <p class="error" id="rent-error" hidden>보증금과 월세를 원 단위 정수로 입력해 주세요. (각 최대 12자리)</p>
+        <label class="choice"><input id="fee-vat" type="checkbox">VAT 10% 포함</label>
+      </div>
+      <div class="result">
+        <p class="result-label" id="fee-maximum-label">최대 중개보수 · VAT 별도</p>
+        <div class="result-line">
+          <div class="amount"><output id="fee-maximum" aria-labelledby="fee-maximum-label">0</output><span>원</span></div>
+          <button class="copy" type="button" data-copy="fee-maximum" disabled>
+            <span class="copy-icon" aria-hidden="true"></span>결과 복사하기
+          </button>
+        </div>
+        <dl class="result-details">
+          <div><dt id="fee-rate-label">적용 상한요율</dt><dd><output id="fee-rate" aria-labelledby="fee-rate-label">0%</output></dd></div>
+          <div id="fee-converted-row" hidden><dt id="fee-converted-label">환산보증금</dt><dd><output id="fee-converted" aria-labelledby="fee-converted-label">0</output> 원</dd></div>
+          <div id="fee-limit-row" hidden><dt id="fee-limit-label">구간 한도액</dt><dd><output id="fee-limit" aria-labelledby="fee-limit-label">0</output> 원</dd></div>
+        </dl>
+      </div>
+      <p class="note source">거래 당사자 한쪽 기준이에요. 실제 보수는 시·도 조례와 협의에 따라 정해져요.
+        <a href="https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=288753" target="_blank" rel="noopener">법정 요율 기준</a>
+      </p>
+    </section>
+  </main>
+  <template id="converter-template">
+    <section role="tabpanel">
+      <div class="fields">
+        <div>
+          <label data-side="left"></label>
+          <div class="input-wrap">
+            <input data-side="left" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+            <span class="unit" data-side="left" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div>
+          <label data-side="right"></label>
+          <div class="input-wrap">
+            <input data-side="right" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+            <span class="unit" data-side="right" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <p class="error" hidden>0 이상의 숫자를 입력해 주세요. (정수 부분 최대 12자리)</p>
+      <div class="quick" role="group" aria-label="변환값 빠른 선택"></div>
+      <div class="result">
+        <p class="result-label">변환 결과</p>
+        <div class="result-line">
+          <div class="amount"><output>0</output><span class="result-unit"></span></div>
+          <button class="copy" type="button" disabled><span class="copy-icon" aria-hidden="true"></span>결과 복사하기</button>
+        </div>
+      </div>
+      <p class="formula"></p>
+    </section>
+  </template>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const themeToggle = byId('theme-toggle');
+    const root = document.documentElement;
+    themeToggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    themeToggle.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = theme;
+      themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#141522' : '#4F46E5';
+      try { localStorage.setItem('life-calculator-theme', theme); } catch {}
+    });
+    if (root.dataset.theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#141522';
+
+    function setupTabs(tabList) {
+      const tabs = [...tabList.children];
+      function activateTab(activeTab) {
+        for (const tab of tabs) {
+          const active = tab === activeTab;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          byId(tab.getAttribute('aria-controls')).hidden = !active;
+        }
+        if (tabList.scrollWidth > tabList.clientWidth) {
+          const item = activeTab.getBoundingClientRect();
+          const track = tabList.getBoundingClientRect();
+          const offset = item.left < track.left ? item.left - track.left - 5
+            : Math.max(0, item.right - track.right + 5);
+          if (offset) tabList.scrollBy({
+            left: offset,
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+          });
+        }
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', (event) => {
+          let next;
+          switch (event.key) {
+            case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+            case 'ArrowRight': next = (index + 1) % tabs.length; break;
+            case 'Home': next = 0; break;
+            case 'End': next = tabs.length - 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          activateTab(tabs[next]);
+          tabs[next].focus({ preventScroll: true });
+        });
+      });
+    }
+    setupTabs(byId('main-tabs'));
+
+    const integerFormat = new Intl.NumberFormat('ko-KR');
+    const conversionFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
+    const smallConversionFormat = new Intl.NumberFormat('ko-KR', { maximumSignificantDigits: 4 });
+    const principalFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 4 });
+    const largestInput = 999_999_999_999;
+    const toast = byId('toast');
+    let toastTimer;
+
+    function notify(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add('visible');
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+        toastTimer = setTimeout(() => { toast.textContent = ''; }, 220);
+      }, 2000);
+    }
+
+    async function copyText(value) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        const previousFocus = document.activeElement;
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.readOnly = true;
+        field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+        document.body.append(field);
+        try {
+          field.select();
+          field.setSelectionRange(0, field.value.length);
+          return document.execCommand('copy');
+        } catch {
+          return false;
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function setupCopy(button, readResult) {
+      button.addEventListener('click', async () => {
+        if (!button.disabled) {
+          notify(await copyText(readResult()) ? '결과가 복사되었어요!' : '복사할 수 없어요. 브라우저의 클립보드 설정을 확인해 주세요.');
+        }
+      });
+    }
+
+    function showMoney(id, amount) {
+      byId(id).value = integerFormat.format(amount ?? 0);
+    }
+
+    function moneyCopyLine(label, id) {
+      return `${label}: ${byId(id).value}원`;
+    }
+
+    const decimalPattern = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+    function numberText(input) {
+      return input.value.normalize('NFKC').trim().replaceAll(',', '');
+    }
+
+    function formatInput(input) {
+      const original = input.value;
+      const raw = numberText(input);
+      if (!decimalPattern.test(raw) || !Number.isFinite(Number(raw))) return;
+      const [integer, fraction] = raw.split('.');
+      const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      const formatted = fraction === undefined ? grouped : `${grouped}.${fraction}`;
+      if (formatted === original) return;
+
+      const characters = original.slice(0, input.selectionStart).normalize('NFKC').replace(/[^0-9.]/g, '').length;
+      let caret = 0;
+      for (let remaining = characters; remaining > 0 && caret < formatted.length; caret++) {
+        if (formatted[caret] !== ',') remaining--;
+      }
+      input.value = formatted;
+      input.setSelectionRange(caret, caret);
+    }
+
+    function onNumberInput(input, update) {
+      input.addEventListener('input', (event) => {
+        if (event.isComposing) return;
+        formatInput(input);
+        update();
+      });
+    }
+
+    function readNumber(input, { decimal = false, max = largestInput } = {}) {
+      const raw = numberText(input);
+      if (!raw || (decimal && raw === '.')) return { value: null, invalid: false };
+      const pattern = decimal ? decimalPattern : /^\d+$/;
+      const value = Number(raw);
+      if (!pattern.test(raw) || !Number.isFinite(value) || value > max) return { value: null, invalid: true };
+      return { value, invalid: false };
+    }
+
+    function markInvalid(input, errorId, invalid) {
+      input.setAttribute('aria-invalid', String(invalid));
+      byId(errorId).hidden = !invalid;
+    }
+
+    function setupAmountChips(groupId, input, readAmount, formatAmount, update) {
+      byId(groupId).querySelectorAll('button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const increment = Number(button.dataset.addWon);
+          if (increment === 0) {
+            input.value = '';
+            update();
+            return;
+          }
+          const current = readAmount();
+          if (current.invalid) {
+            input.focus();
+            return;
+          }
+          const next = (current.value ?? 0) + increment;
+          if (next > largestInput) {
+            notify('입력할 수 있는 최대 금액을 넘었어요.');
+            return;
+          }
+          input.value = formatAmount(next);
+          update();
+        });
+      });
+    }
+
+    const price = byId('price');
+    const rate = byId('rate');
+    const ratePresets = [...document.querySelectorAll('[data-rate]')];
+    const discountCopy = document.querySelector('[data-copy="payment"]');
+    setupCopy(discountCopy, () => [
+      moneyCopyLine('최종 결제 금액', 'payment'), moneyCopyLine('절약 금액', 'savings')
+    ].join('\n'));
+
+    function roundedDiscount(priceValue) {
+      const [whole, fraction = ''] = numberText(rate).split('.');
+      const numerator = BigInt(priceValue) * BigInt(whole + fraction);
+      const denominator = 100n * 10n ** BigInt(fraction.length);
+      return Number((numerator + denominator / 2n) / denominator);
+    }
+
+    function updateDiscount() {
+      const original = readNumber(price, { max: largestInput });
+      const discount = readNumber(rate, { decimal: true, max: 100 });
+      markInvalid(price, 'price-error', original.invalid);
+      markInvalid(rate, 'rate-error', discount.invalid);
+      for (const button of ratePresets) {
+        button.setAttribute('aria-pressed', String(discount.value === Number(button.dataset.rate)));
+      }
+      const saved = original.value === null || discount.value === null
+        ? null
+        : roundedDiscount(original.value);
+      showMoney('payment', saved === null ? null : original.value - saved);
+      showMoney('savings', saved);
+      discountCopy.disabled = saved === null;
+    }
+
+    onNumberInput(price, updateDiscount);
+    onNumberInput(rate, updateDiscount);
+    ratePresets.forEach((button) => {
+      button.addEventListener('click', () => {
+        rate.value = button.dataset.rate;
+        updateDiscount();
+      });
+    });
+
+    const converters = [
+      { name: 'area', labels: ['평', '제곱미터(㎡)'], units: ['평', '㎡'], factor: 400 / 121, presets: [18, 24, 34], rightPresets: [59, 84], formula: '1평 ≈ 3.3058㎡' },
+      { name: 'length', labels: ['센티미터(cm)', '인치(inch)'], units: ['cm', 'in'], factor: 1 / 2.54, presets: [30, 100, 170], formula: '1in = 2.54cm' },
+      { name: 'weight', labels: ['킬로그램(kg)', '파운드(lb)'], units: ['kg', 'lb'], factor: 1 / 0.45359237, presets: [1, 5, 10], formula: '1lb = 0.45359237kg' }
+    ];
+
+    function createConverter({ name, labels, units, factor, presets, rightPresets = [], formula }) {
+      const panel = byId('converter-template').content.firstElementChild.cloneNode(true);
+      panel.id = `${name}-panel`;
+      panel.setAttribute('aria-labelledby', `${name}-tab`);
+      panel.hidden = byId(`${name}-tab`).getAttribute('aria-selected') !== 'true';
+      const inputs = [...panel.querySelectorAll('input')];
+      const error = panel.querySelector('.error');
+      error.id = `${name}-error`;
+      inputs.forEach((input, index) => {
+        const side = input.dataset.side;
+        input.id = `${name}-${side}`;
+        input.setAttribute('aria-describedby', error.id);
+        const label = panel.querySelector(`label[data-side="${side}"]`);
+        label.htmlFor = input.id;
+        label.textContent = labels[index];
+        panel.querySelector(`.unit[data-side="${side}"]`).textContent = units[index];
+      });
+      const output = panel.querySelector('output');
+      const heading = panel.querySelector('.result-label');
+      heading.id = `${name}-result-label`;
+      output.setAttribute('aria-labelledby', heading.id);
+      output.setAttribute('for', inputs.map((input) => input.id).join(' '));
+      const resultUnit = panel.querySelector('.result-unit');
+      resultUnit.textContent = units[1];
+      panel.querySelector('.formula').textContent = formula;
+      const copy = panel.querySelector('.copy');
+      setupCopy(copy, () => `${output.value} ${resultUnit.textContent}`);
+      const choices = panel.querySelector('.quick');
+      const presetValues = [presets, rightPresets];
+      const buttons = presetValues.flatMap((values, side) => values.map((value) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `${value}${units[side]}`;
+        button.setAttribute('aria-pressed', 'false');
+        choices.append(button);
+        return { button, side, value };
+      }));
+
+      function update(side) {
+        const input = inputs[side];
+        const target = inputs[1 - side];
+        const number = readNumber(input, { decimal: true });
+        markInvalid(input, error.id, number.invalid);
+        target.setAttribute('aria-invalid', 'false');
+        const converted = number.value === null ? null
+          : side === 0 ? number.value * factor : number.value / factor;
+        const format = converted > 0 && converted < .01 ? smallConversionFormat : conversionFormat;
+        target.value = converted === null ? '' : format.format(converted);
+        output.value = target.value || '0';
+        resultUnit.textContent = units[1 - side];
+        copy.disabled = converted === null;
+        buttons.forEach((preset) => {
+          preset.button.setAttribute('aria-pressed', String(side === preset.side && number.value === preset.value));
+        });
+      }
+      inputs.forEach((input, side) => onNumberInput(input, () => update(side)));
+      buttons.forEach(({ button, side, value }) => {
+        button.addEventListener('click', () => {
+          inputs[side].value = integerFormat.format(value);
+          update(side);
+        });
+      });
+      byId('conversion-panels').append(panel);
+    }
+
+    converters.forEach(createConverter);
+    setupTabs(byId('unit-tabs'));
+
+    const principal = byId('principal');
+    const principalUnit = byId('principal-unit');
+    const annualRate = byId('annual-rate');
+    const years = byId('loan-years');
+    const months = byId('loan-months');
+    const repayment = byId('repayment');
+    const loanCopy = document.querySelector('[data-copy="loan-average"]');
+    const schedule = byId('loan-schedule');
+    const scheduleDownload = byId('schedule-download');
+    const morePayments = byId('schedule-more');
+    const tableScroll = byId('schedule-table');
+    let previousPrincipalUnit = Number(principalUnit.value);
+    let installments = [];
+    let showFullSchedule = false;
+
+    function readPrincipal(scale) {
+      const amount = readNumber(principal, { decimal: true, max: largestInput / scale });
+      const won = Math.round(amount.value * scale);
+      const fraction = numberText(principal).split('.')[1] ?? '';
+      const precision = scale === 10000 ? 4 : 0;
+      const invalid = amount.invalid || /[1-9]/.test(fraction.slice(precision));
+      return { value: invalid || amount.value === null ? null : won, invalid };
+    }
+
+    function calculateInstallments(totalPrincipal, ratePerMonth, periods, method) {
+      const fixedPrincipal = totalPrincipal / periods;
+      const fixedPayment = ratePerMonth === 0 ? fixedPrincipal
+        : totalPrincipal * (ratePerMonth / -Math.expm1(-periods * Math.log1p(ratePerMonth)));
+      const rows = [];
+      let balance = totalPrincipal;
+      let interestSum = 0;
+      let displayedBalance = totalPrincipal;
+      let displayedInterestSum = 0;
+
+      for (let round = 1; round <= periods; round++) {
+        const interest = balance * ratePerMonth;
+        let paidPrincipal;
+        if (round === periods) paidPrincipal = balance;
+        else if (method === 'balloon') paidPrincipal = 0;
+        else if (method === 'principal') paidPrincipal = fixedPrincipal;
+        else paidPrincipal = fixedPayment - interest;
+        balance = Math.max(0, balance - paidPrincipal);
+        interestSum += interest;
+
+        // Allocate rounding differences to keep the displayed rows and totals consistent.
+        const nextBalance = Math.round(balance);
+        const nextInterestSum = Math.round(interestSum);
+        const principalWon = displayedBalance - nextBalance;
+        const interestWon = nextInterestSum - displayedInterestSum;
+        rows.push({ round, payment: principalWon + interestWon, principalWon, interestWon, balance: nextBalance });
+        displayedBalance = nextBalance;
+        displayedInterestSum = nextInterestSum;
+      }
+      return { rows, interest: displayedInterestSum, total: totalPrincipal + displayedInterestSum };
+    }
+
+    function installmentValues({ round, payment, principalWon, interestWon, balance }) {
+      return [round, payment, principalWon, interestWon, balance];
+    }
+
+    scheduleDownload.addEventListener('click', () => {
+      const amount = readPrincipal(Number(principalUnit.value)).value;
+      if (amount === null || installments.length === 0) return;
+
+      const header = Array.from(schedule.querySelectorAll('thead th'), (cell) => cell.textContent).join(',');
+      const rows = installments.map((row) => installmentValues(row).join(','));
+      const csv = '\uFEFF' + [header, ...rows, ''].join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `대출상환내역_${amount}원_${installments.length}개월.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      notify('상환 내역 파일이 다운로드되었어요!');
+    });
+
+    function renderSchedule() {
+      const total = installments.length;
+      const visible = showFullSchedule ? total : Math.min(12, total);
+      byId('schedule-empty').hidden = total !== 0;
+      byId('schedule-data').hidden = total === 0;
+      byId('schedule-count').textContent = `총 ${integerFormat.format(total)}회 중 1–${integerFormat.format(visible)}회차`;
+      morePayments.hidden = total <= 12;
+      morePayments.setAttribute('aria-expanded', String(showFullSchedule));
+      morePayments.textContent = showFullSchedule ? '첫 12회차만 보기' : '전체 회차 더보기';
+      byId('schedule-rows').innerHTML = installments.slice(0, visible).map((row) => {
+        const cells = installmentValues(row)
+          .map((value) => `<td>${integerFormat.format(value)}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
+    }
+
+    morePayments.addEventListener('click', () => {
+      showFullSchedule = !showFullSchedule;
+      renderSchedule();
+      if (!showFullSchedule) tableScroll.scrollTop = 0;
+      else tableScroll.focus({ preventScroll: true });
+    });
+    schedule.addEventListener('toggle', () => {
+      if (!schedule.open && showFullSchedule) {
+        showFullSchedule = false;
+        tableScroll.scrollTop = 0;
+        renderSchedule();
+      }
+    });
+
+    function updateLoan() {
+      const amount = readPrincipal(Number(principalUnit.value));
+      const rate = readNumber(annualRate, { decimal: true, max: 100 });
+      const yearly = readNumber(years, { max: 100 });
+      const monthly = readNumber(months, { max: 1200 });
+      const periods = (yearly.value ?? 0) * 12 + (monthly.value ?? 0);
+      const hasDuration = yearly.value !== null || monthly.value !== null;
+      const invalidTotal = hasDuration && (periods < 1 || periods > 1200);
+      markInvalid(principal, 'principal-error', amount.invalid || amount.value === 0);
+      markInvalid(annualRate, 'annual-rate-error', rate.invalid);
+      years.setAttribute('aria-invalid', String(yearly.invalid || invalidTotal));
+      months.setAttribute('aria-invalid', String(monthly.invalid || invalidTotal));
+      const durationInvalid = yearly.invalid || monthly.invalid || invalidTotal;
+      byId('duration-error').hidden = !durationInvalid;
+
+      const valid = amount.value > 0 && rate.value !== null && hasDuration && !durationInvalid;
+      const balloon = repayment.value === 'balloon';
+      const loan = valid ? calculateInstallments(amount.value, rate.value / 1200, periods, repayment.value) : null;
+      showMoney('loan-average', loan ? Math.round(loan.total / periods) : null);
+      showMoney('loan-interest', loan?.interest ?? null);
+      showMoney('loan-total', loan?.total ?? null);
+      byId('loan-balloon-row').hidden = !balloon;
+      showMoney('loan-balloon', balloon && loan ? loan.rows.at(-1).payment : null);
+      loanCopy.disabled = !valid;
+      byId('loan-note').textContent = balloon
+        ? '만기일시 상환의 월 평균에는 만기에 갚는 원금이 포함돼요. 고정금리·월 납입 기준이에요.'
+        : '고정금리와 월 단위 납입을 가정한 예상 금액이에요.';
+
+      installments = loan?.rows ?? [];
+      scheduleDownload.disabled = !valid;
+      if (installments.length <= 12) showFullSchedule = false;
+      renderSchedule();
+    }
+
+    setupCopy(loanCopy, () => {
+      const lines = [
+        moneyCopyLine('월 평균 상환액', 'loan-average'),
+        moneyCopyLine('총 대출 이자', 'loan-interest'),
+        moneyCopyLine('총 상환 금액', 'loan-total')
+      ];
+      if (repayment.value === 'balloon') lines.push(moneyCopyLine('만기 달 상환액', 'loan-balloon'));
+      return lines.join('\n');
+    });
+    [principal, annualRate, years, months].forEach((input) => onNumberInput(input, updateLoan));
+    setupAmountChips('principal-chips', principal,
+      () => readPrincipal(Number(principalUnit.value)),
+      (won) => principalFormat.format(won / Number(principalUnit.value)),
+      updateLoan);
+    principalUnit.addEventListener('change', () => {
+      const amount = readPrincipal(previousPrincipalUnit);
+      const scale = Number(principalUnit.value);
+      if (amount.value !== null) principal.value = principalFormat.format(amount.value / scale);
+      previousPrincipalUnit = scale;
+      updateLoan();
+    });
+    repayment.addEventListener('change', updateLoan);
+
+    // 공인중개사법 시행규칙 제20조 별표 1, 2. 구간 상단은 포함하지 않는다.
+    const homeSaleRates = [
+      { under: 50_000_000, permille: 6, limit: 250_000 },
+      { under: 200_000_000, permille: 5, limit: 800_000 },
+      { under: 900_000_000, permille: 4 },
+      { under: 1_200_000_000, permille: 5 },
+      { under: 1_500_000_000, permille: 6 },
+      { under: Infinity, permille: 7 }
+    ];
+    const homeLeaseRates = [
+      { under: 50_000_000, permille: 5, limit: 200_000 },
+      { under: 100_000_000, permille: 4, limit: 300_000 },
+      { under: 600_000_000, permille: 3 },
+      { under: 1_200_000_000, permille: 4 },
+      { under: 1_500_000_000, permille: 5 },
+      { under: Infinity, permille: 6 }
+    ];
+    const transaction = byId('transaction');
+    const property = byId('property');
+    const officeQualifies = byId('office-qualifies');
+    const transactionAmount = byId('transaction-amount');
+    const rentDeposit = byId('rent-deposit');
+    const monthlyRent = byId('monthly-rent');
+    const vat = byId('fee-vat');
+    const feeCopy = document.querySelector('[data-copy="fee-maximum"]');
+    const saleAndDepositDrafts = new Map();
+    let previousTransaction = transaction.value;
+
+    function updateFee() {
+      const sale = transaction.value === 'sale';
+      const rent = transaction.value === 'rent';
+      const office = property.value === 'studio';
+      byId('sale-fields').hidden = rent;
+      byId('rent-fields').hidden = !rent;
+      byId('office-criteria').hidden = !office;
+      byId('transaction-label').textContent = sale ? '매매가' : '전세 보증금';
+      byId('fee-converted-row').hidden = !rent;
+      byId('fee-maximum-label').textContent = vat.checked ? '최대 중개보수 · VAT 포함' : '최대 중개보수 · VAT 별도';
+
+      const single = readNumber(transactionAmount);
+      const deposit = readNumber(rentDeposit);
+      const monthly = readNumber(monthlyRent);
+      markInvalid(transactionAmount, 'transaction-error', !rent && single.invalid);
+      rentDeposit.setAttribute('aria-invalid', String(rent && deposit.invalid));
+      monthlyRent.setAttribute('aria-invalid', String(rent && monthly.invalid));
+      byId('rent-error').hidden = !rent || !(deposit.invalid || monthly.invalid);
+
+      let amount = single.value;
+      if (rent) {
+        amount = null;
+        if (!deposit.invalid && !monthly.invalid && monthly.value !== null) {
+          const depositWon = deposit.value ?? 0;
+          const converted = depositWon + monthly.value * 100;
+          amount = converted < 50_000_000 ? depositWon + monthly.value * 70 : converted;
+        }
+      }
+
+      let bracket;
+      if (amount > 0) {
+        if (office) bracket = { permille: officeQualifies.checked ? (sale ? 5 : 4) : 9 };
+        else bracket = (sale ? homeSaleRates : homeLeaseRates).find(({ under }) => amount < under);
+      }
+      const cap = bracket?.limit ?? null;
+      const preTax = bracket ? Math.floor(Math.min(amount * bracket.permille / 1000, cap ?? Infinity)) : null;
+      showMoney('fee-maximum', preTax === null ? null : vat.checked ? Math.floor(preTax * 11 / 10) : preTax);
+      byId('fee-rate').value = bracket ? `${bracket.permille / 10}%` : '0%';
+      byId('fee-limit-row').hidden = cap === null;
+      showMoney('fee-limit', cap);
+      showMoney('fee-converted', rent ? amount : null);
+      feeCopy.disabled = !bracket;
+    }
+
+    setupCopy(feeCopy, () => {
+      const lines = [
+        moneyCopyLine(byId('fee-maximum-label').textContent, 'fee-maximum'),
+        `적용 상한요율: ${byId('fee-rate').value}`
+      ];
+      if (transaction.value === 'rent') lines.push(moneyCopyLine('환산보증금', 'fee-converted'));
+      if (!byId('fee-limit-row').hidden) lines.push(moneyCopyLine('구간 한도액', 'fee-limit'));
+      return lines.join('\n');
+    });
+    [transactionAmount, rentDeposit, monthlyRent].forEach((input) => onNumberInput(input, updateFee));
+    setupAmountChips('transaction-chips', transactionAmount, () => readNumber(transactionAmount), (won) => integerFormat.format(won), updateFee);
+    setupAmountChips('rent-deposit-chips', rentDeposit, () => readNumber(rentDeposit), (won) => integerFormat.format(won), updateFee);
+    [property, officeQualifies, vat].forEach((input) => input.addEventListener('change', updateFee));
+    transaction.addEventListener('change', () => {
+      if (previousTransaction !== 'rent') saleAndDepositDrafts.set(previousTransaction, transactionAmount.value);
+      transactionAmount.value = saleAndDepositDrafts.get(transaction.value) ?? '';
+      previousTransaction = transaction.value;
+      updateFee();
+    });
+
+    if (window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch((error) => {
+        console.warn('오프라인 캐시를 설정하지 못했습니다.', error);
+      });
+    }
+  </script>
+</body>
+</html>

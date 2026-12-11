@@ -597,19 +597,22 @@
         </div>
       </div>
       <div class="result">
-        <p class="result-label" id="loan-average-label">월 평균 상환액</p>
+        <p class="result-label" id="loan-primary-label">월 상환액 (원금 + 이자)</p>
         <div class="result-line">
-          <div class="amount"><output id="loan-average" aria-labelledby="loan-average-label">0</output><span>원</span></div>
-          <button class="copy" type="button" data-copy="loan-average" disabled>
+          <div class="amount"><output id="loan-primary" aria-labelledby="loan-primary-label">0</output><span>원</span></div>
+          <button class="copy" type="button" data-copy="loan-primary" disabled>
             <span class="copy-icon" aria-hidden="true"></span>결과 복사하기
           </button>
         </div>
-        <dl class="result-details">
+        <dl class="result-details" id="loan-result-details">
+          <div id="loan-last-row" hidden><dt id="loan-last-label">마지막 달 상환액</dt><dd><output id="loan-last" aria-labelledby="loan-last-label">0</output> 원</dd></div>
+          <div id="loan-average-row" hidden><dt id="loan-average-label">월 평균 상환액</dt><dd><output id="loan-average" aria-labelledby="loan-average-label">0</output> 원</dd></div>
           <div><dt id="loan-interest-label">총 대출 이자</dt><dd><output id="loan-interest" aria-labelledby="loan-interest-label">0</output> 원</dd></div>
           <div><dt id="loan-total-label">총 상환 금액</dt><dd><output id="loan-total" aria-labelledby="loan-total-label">0</output> 원</dd></div>
           <div id="loan-balloon-row" hidden><dt id="loan-balloon-label">만기 달 상환액</dt><dd><output id="loan-balloon" aria-labelledby="loan-balloon-label">0</output> 원</dd></div>
         </dl>
       </div>
+      <p class="note source" id="loan-note">매월 원금과 이자를 합해 거의 같은 금액을 상환해요. 고정금리·월 납입 기준이에요.</p>
       <button class="schedule-download" id="schedule-download" type="button" disabled>엑셀(CSV) 다운로드</button>
       <details class="schedule" id="loan-schedule">
         <summary>회차별 상환 내역 보기</summary>
@@ -630,7 +633,6 @@
           </div>
         </div>
       </details>
-      <p class="note source" id="loan-note">고정금리와 월 단위 납입을 가정한 예상 금액이에요.</p>
     </section>
 
     <section class="panel" id="fee-panel" data-tone="fee" role="tabpanel" aria-labelledby="fee-tab" hidden>
@@ -1050,7 +1052,23 @@
     const years = byId('loan-years');
     const months = byId('loan-months');
     const repayment = byId('repayment');
-    const loanCopy = document.querySelector('[data-copy="loan-average"]');
+    const loanCopy = document.querySelector('[data-copy="loan-primary"]');
+    const loanPrimaryLabel = byId('loan-primary-label');
+    const loanResultDetails = byId('loan-result-details');
+    const loanResultText = {
+      annuity: {
+        title: '월 상환액 (원금 + 이자)',
+        description: '매월 원금과 이자를 합해 거의 같은 금액을 상환해요.'
+      },
+      principal: {
+        title: '첫 달 상환액 (원금 + 이자)',
+        description: '매월 같은 원금을 갚아요. 이자가 있으면 잔액이 줄면서 상환액이 점차 감소해요.'
+      },
+      balloon: {
+        title: '월 납부 이자',
+        description: '매월 이자만 납부하고, 만기 달에는 원금과 마지막 달 이자를 함께 갚아요.'
+      }
+    };
     const schedule = byId('loan-schedule');
     const scheduleDownload = byId('schedule-download');
     const morePayments = byId('schedule-more');
@@ -1097,7 +1115,12 @@
         displayedBalance = nextBalance;
         displayedInterestSum = nextInterestSum;
       }
-      return { rows, interest: displayedInterestSum, total: totalPrincipal + displayedInterestSum };
+      return {
+        rows,
+        interest: displayedInterestSum,
+        total: totalPrincipal + displayedInterestSum,
+        monthlyPayment: Math.round(fixedPayment)
+      };
     }
 
     function installmentValues({ round, payment, principalWon, interestWon, balance }) {
@@ -1168,17 +1191,28 @@
       byId('duration-error').hidden = !durationInvalid;
 
       const valid = amount.value > 0 && rate.value !== null && hasDuration && !durationInvalid;
-      const balloon = repayment.value === 'balloon';
-      const loan = valid ? calculateInstallments(amount.value, rate.value / 1200, periods, repayment.value) : null;
+      const method = repayment.value;
+      const loan = valid ? calculateInstallments(amount.value, rate.value / 1200, periods, method) : null;
+      const first = loan?.rows[0];
+      const last = loan?.rows.at(-1);
+      const primaryAmounts = {
+        annuity: loan?.monthlyPayment,
+        principal: first?.payment,
+        balloon: first?.interestWon
+      };
+
+      loanPrimaryLabel.textContent = loanResultText[method].title;
+      showMoney('loan-primary', primaryAmounts[method]);
+      byId('loan-last-row').hidden = method !== 'principal';
+      byId('loan-average-row').hidden = method !== 'principal';
+      showMoney('loan-last', last?.payment);
       showMoney('loan-average', loan ? Math.round(loan.total / periods) : null);
       showMoney('loan-interest', loan?.interest ?? null);
       showMoney('loan-total', loan?.total ?? null);
-      byId('loan-balloon-row').hidden = !balloon;
-      showMoney('loan-balloon', balloon && loan ? loan.rows.at(-1).payment : null);
+      byId('loan-balloon-row').hidden = method !== 'balloon';
+      showMoney('loan-balloon', last?.payment);
       loanCopy.disabled = !valid;
-      byId('loan-note').textContent = balloon
-        ? '만기일시 상환의 월 평균에는 만기에 갚는 원금이 포함돼요. 고정금리·월 납입 기준이에요.'
-        : '고정금리와 월 단위 납입을 가정한 예상 금액이에요.';
+      byId('loan-note').textContent = `${loanResultText[method].description} 고정금리·월 납입 기준이에요.`;
 
       installments = loan?.rows ?? [];
       scheduleDownload.disabled = !valid;
@@ -1187,13 +1221,10 @@
     }
 
     setupCopy(loanCopy, () => {
-      const lines = [
-        moneyCopyLine('월 평균 상환액', 'loan-average'),
-        moneyCopyLine('총 대출 이자', 'loan-interest'),
-        moneyCopyLine('총 상환 금액', 'loan-total')
-      ];
-      if (repayment.value === 'balloon') lines.push(moneyCopyLine('만기 달 상환액', 'loan-balloon'));
-      return lines.join('\n');
+      const details = [...loanResultDetails.children]
+        .filter((row) => !row.hidden)
+        .map((row) => moneyCopyLine(row.querySelector('dt').textContent, row.querySelector('output').id));
+      return [moneyCopyLine(loanPrimaryLabel.textContent, 'loan-primary'), ...details].join('\n');
     });
     [principal, annualRate, years, months].forEach((input) => onNumberInput(input, updateLoan));
     setupAmountChips('principal-chips', principal,

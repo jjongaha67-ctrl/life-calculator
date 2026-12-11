@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://jjongaha67-ctrl.github.io/life-calculator/sitemap.xml

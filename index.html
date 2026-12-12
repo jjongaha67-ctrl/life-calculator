@@ -598,6 +598,34 @@
           </div>
           <p class="error" id="duration-error" hidden>년과 개월을 정수로 입력해 주세요. 합산 기간은 1~1,200개월이에요.</p>
         </div>
+        <div id="grace-fields">
+          <div class="fields">
+            <div>
+              <label for="grace-years">거치기간(년)</label>
+              <div class="input-wrap">
+                <input id="grace-years" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="grace-help grace-error">
+                <span class="unit" aria-hidden="true">년</span>
+              </div>
+            </div>
+            <div>
+              <label for="grace-months">거치기간(개월)</label>
+              <div class="input-wrap">
+                <input id="grace-months" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="grace-help grace-error">
+                <span class="unit" aria-hidden="true">개월</span>
+              </div>
+            </div>
+          </div>
+          <div class="quick amount-quick" id="grace-presets" role="group" aria-label="거치기간 빠른 선택">
+            <button type="button" data-grace="0" aria-pressed="true">없음</button>
+            <button type="button" data-grace="3" aria-pressed="false">3개월</button>
+            <button type="button" data-grace="6" aria-pressed="false">6개월</button>
+            <button type="button" data-grace="12" aria-pressed="false">1년</button>
+            <button type="button" data-grace="24" aria-pressed="false">2년</button>
+            <button type="button" data-grace="36" aria-pressed="false">3년</button>
+          </div>
+          <p class="note" id="grace-help">거치기간은 전체 대출 기간에 포함돼요.</p>
+          <p class="error" id="grace-error" role="alert" hidden></p>
+        </div>
       </div>
       <div class="result">
         <p class="result-label" id="loan-primary-label">월 상환액 (원금 + 이자)</p>
@@ -608,11 +636,17 @@
           </button>
         </div>
         <dl class="result-details" id="loan-result-details">
+          <div id="loan-grace-monthly-row" hidden><dt id="loan-grace-monthly-label">거치기간 월 납부 이자</dt><dd><output id="loan-grace-monthly" aria-labelledby="loan-grace-monthly-label">0</output> 원</dd></div>
           <div id="loan-last-row" hidden><dt id="loan-last-label">마지막 달 상환액</dt><dd><output id="loan-last" aria-labelledby="loan-last-label">0</output> 원</dd></div>
           <div id="loan-average-row" hidden><dt id="loan-average-label">월 평균 상환액</dt><dd><output id="loan-average" aria-labelledby="loan-average-label">0</output> 원</dd></div>
+          <div id="loan-grace-interest-row" hidden><dt id="loan-grace-interest-label">거치기간 총 이자</dt><dd><output id="loan-grace-interest" aria-labelledby="loan-grace-interest-label">0</output> 원</dd></div>
           <div><dt id="loan-interest-label">총 대출 이자</dt><dd><output id="loan-interest" aria-labelledby="loan-interest-label">0</output> 원</dd></div>
           <div><dt id="loan-total-label">총 상환 금액</dt><dd><output id="loan-total" aria-labelledby="loan-total-label">0</output> 원</dd></div>
+          <div id="loan-extra-interest-row" hidden><dt id="loan-extra-interest-label">무거치 대비 추가 이자</dt><dd><output id="loan-extra-interest" aria-labelledby="loan-extra-interest-label">0</output> 원</dd></div>
           <div id="loan-balloon-row" hidden><dt id="loan-balloon-label">만기 달 상환액</dt><dd><output id="loan-balloon" aria-labelledby="loan-balloon-label">0</output> 원</dd></div>
+          <div id="loan-period-row" hidden><dt id="loan-period-label">전체 대출 기간</dt><dd><output id="loan-period" aria-labelledby="loan-period-label" data-unit="개월">0</output> 개월</dd></div>
+          <div id="loan-grace-period-row" hidden><dt id="loan-grace-period-label">거치기간</dt><dd><output id="loan-grace-period" aria-labelledby="loan-grace-period-label" data-unit="개월">0</output> 개월</dd></div>
+          <div id="loan-repay-period-row" hidden><dt id="loan-repay-period-label">실제 원금 상환 기간</dt><dd><output id="loan-repay-period" aria-labelledby="loan-repay-period-label" data-unit="개월">0</output> 개월</dd></div>
         </dl>
       </div>
       <p class="note source" id="loan-note">매월 원금과 이자를 합해 거의 같은 금액을 상환해요. 고정금리·월 납입 기준이에요.</p>
@@ -627,7 +661,7 @@
             <div class="table-scroll" id="schedule-table" tabindex="0" role="region" aria-label="회차별 상환 내역 표">
               <table aria-label="회차별 상환 내역">
                 <thead>
-                  <tr><th scope="col">회차</th><th scope="col">월 상환금</th><th scope="col">납입원금</th><th scope="col">대출이자</th><th scope="col">남은 잔액</th></tr>
+                  <tr><th scope="col">회차</th><th scope="col" id="schedule-phase" hidden>구분</th><th scope="col">월 상환금</th><th scope="col">납입원금</th><th scope="col">대출이자</th><th scope="col">남은 잔액</th></tr>
                 </thead>
                 <tbody id="schedule-rows"></tbody>
               </table>
@@ -1054,6 +1088,9 @@
     const annualRate = byId('annual-rate');
     const years = byId('loan-years');
     const months = byId('loan-months');
+    const graceYears = byId('grace-years');
+    const graceMonths = byId('grace-months');
+    const gracePresets = [...byId('grace-presets').querySelectorAll('button')];
     const repayment = byId('repayment');
     const loanCopy = document.querySelector('[data-copy="loan-primary"]');
     const loanPrimaryLabel = byId('loan-primary-label');
@@ -1089,10 +1126,11 @@
       return { value: invalid || amount.value === null ? null : won, invalid };
     }
 
-    function calculateInstallments(totalPrincipal, ratePerMonth, periods, method) {
-      const fixedPrincipal = totalPrincipal / periods;
+    function calculateInstallments(totalPrincipal, ratePerMonth, periods, method, grace = 0) {
+      const repaymentPeriods = periods - grace;
+      const fixedPrincipal = totalPrincipal / repaymentPeriods;
       const fixedPayment = ratePerMonth === 0 ? fixedPrincipal
-        : totalPrincipal * (ratePerMonth / -Math.expm1(-periods * Math.log1p(ratePerMonth)));
+        : totalPrincipal * (ratePerMonth / -Math.expm1(-repaymentPeriods * Math.log1p(ratePerMonth)));
       const rows = [];
       let balance = totalPrincipal;
       let interestSum = 0;
@@ -1103,7 +1141,7 @@
         const interest = balance * ratePerMonth;
         let paidPrincipal;
         if (round === periods) paidPrincipal = balance;
-        else if (method === 'balloon') paidPrincipal = 0;
+        else if (round <= grace || method === 'balloon') paidPrincipal = 0;
         else if (method === 'principal') paidPrincipal = fixedPrincipal;
         else paidPrincipal = fixedPayment - interest;
         balance = Math.max(0, balance - paidPrincipal);
@@ -1114,7 +1152,8 @@
         const nextInterestSum = Math.round(interestSum);
         const principalWon = displayedBalance - nextBalance;
         const interestWon = nextInterestSum - displayedInterestSum;
-        rows.push({ round, payment: principalWon + interestWon, principalWon, interestWon, balance: nextBalance });
+        rows.push({ round, phase: round <= grace ? '거치기간' : '원금 상환 기간',
+          payment: principalWon + interestWon, principalWon, interestWon, balance: nextBalance });
         displayedBalance = nextBalance;
         displayedInterestSum = nextInterestSum;
       }
@@ -1122,6 +1161,7 @@
         rows,
         interest: displayedInterestSum,
         total: totalPrincipal + displayedInterestSum,
+        graceInterest: rows.slice(0, grace).reduce((sum, row) => sum + row.interestWon, 0),
         monthlyPayment: Math.round(fixedPayment)
       };
     }
@@ -1130,12 +1170,18 @@
       return [round, payment, principalWon, interestWon, balance];
     }
 
+    function scheduleValues(row) {
+      const values = installmentValues(row);
+      if (!byId('schedule-phase').hidden) values.splice(1, 0, row.phase);
+      return values;
+    }
+
     scheduleDownload.addEventListener('click', () => {
       const amount = readPrincipal(Number(principalUnit.value)).value;
       if (amount === null || installments.length === 0) return;
 
-      const header = Array.from(schedule.querySelectorAll('thead th'), (cell) => cell.textContent).join(',');
-      const rows = installments.map((row) => installmentValues(row).join(','));
+      const header = Array.from(schedule.querySelectorAll('thead th:not([hidden])'), (cell) => cell.textContent).join(',');
+      const rows = installments.map((row) => scheduleValues(row).join(','));
       const csv = '\uFEFF' + [header, ...rows, ''].join('\r\n');
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const link = document.createElement('a');
@@ -1158,8 +1204,8 @@
       morePayments.setAttribute('aria-expanded', String(showFullSchedule));
       morePayments.textContent = showFullSchedule ? '첫 12회차만 보기' : '전체 회차 더보기';
       byId('schedule-rows').innerHTML = installments.slice(0, visible).map((row) => {
-        const cells = installmentValues(row)
-          .map((value) => `<td>${integerFormat.format(value)}</td>`).join('');
+        const cells = scheduleValues(row)
+          .map((value) => `<td>${typeof value === 'number' ? integerFormat.format(value) : value}</td>`).join('');
         return `<tr>${cells}</tr>`;
       }).join('');
     }
@@ -1193,31 +1239,64 @@
       const durationInvalid = yearly.invalid || monthly.invalid || invalidTotal;
       byId('duration-error').hidden = !durationInvalid;
 
-      const valid = amount.value > 0 && rate.value !== null && hasDuration && !durationInvalid;
       const method = repayment.value;
-      const loan = valid ? calculateInstallments(amount.value, rate.value / 1200, periods, method) : null;
+      const supportsGrace = method !== 'balloon';
+      byId('grace-fields').hidden = !supportsGrace;
+      const graceY = readNumber(graceYears, { max: 100 });
+      const graceM = readNumber(graceMonths, { max: 1200 });
+      const grace = supportsGrace ? (graceY.value ?? 0) * 12 + (graceM.value ?? 0) : 0;
+      const graceError = !supportsGrace ? ''
+        : graceY.invalid || graceM.invalid ? '거치기간을 년과 개월 단위의 정수로 입력해 주세요.'
+        : hasDuration && !durationInvalid && grace >= periods ? '거치기간은 전체 대출 기간보다 짧아야 해요.' : '';
+      markInvalid(graceYears, 'grace-error', Boolean(graceError));
+      graceMonths.setAttribute('aria-invalid', String(Boolean(graceError)));
+      if (byId('grace-error').textContent !== graceError) byId('grace-error').textContent = graceError;
+      for (const button of gracePresets) {
+        button.setAttribute('aria-pressed', String(!graceY.invalid && !graceM.invalid && grace === Number(button.dataset.grace)));
+      }
+
+      const valid = amount.value > 0 && rate.value !== null && hasDuration && !durationInvalid && !graceError;
+      const monthlyRate = rate.value / 1200;
+      const loan = valid ? calculateInstallments(amount.value, monthlyRate, periods, method, grace) : null;
+      const hasGrace = Boolean(loan && grace > 0);
       const first = loan?.rows[0];
       const last = loan?.rows.at(-1);
       const primaryAmounts = {
         annuity: loan?.monthlyPayment,
-        principal: first?.payment,
+        principal: loan?.rows[grace]?.payment,
         balloon: first?.interestWon
       };
 
-      loanPrimaryLabel.textContent = loanResultText[method].title;
+      loanPrimaryLabel.textContent = (hasGrace ? '거치 종료 후 ' : '') + loanResultText[method].title;
       showMoney('loan-primary', primaryAmounts[method]);
       byId('loan-last-row').hidden = method !== 'principal';
       byId('loan-average-row').hidden = method !== 'principal';
       showMoney('loan-last', last?.payment);
-      showMoney('loan-average', loan ? Math.round(loan.total / periods) : null);
+      showMoney('loan-average', loan ? Math.round((loan.total - loan.graceInterest) / (periods - grace)) : null);
       showMoney('loan-interest', loan?.interest ?? null);
       showMoney('loan-total', loan?.total ?? null);
       byId('loan-balloon-row').hidden = method !== 'balloon';
       showMoney('loan-balloon', last?.payment);
+      byId('loan-average-label').textContent = hasGrace ? '거치 종료 후 월 평균 상환액' : '월 평균 상환액';
+      const interestWithoutGrace = hasGrace
+        ? calculateInstallments(amount.value, monthlyRate, periods, method).interest : loan?.interest;
+      for (const [id, value, visible] of [
+        ['loan-grace-monthly', first?.interestWon, hasGrace],
+        ['loan-grace-interest', loan?.graceInterest, hasGrace],
+        ['loan-extra-interest', hasGrace ? loan.interest - interestWithoutGrace : 0, hasGrace],
+        ['loan-period', periods, valid],
+        ['loan-grace-period', grace, valid && supportsGrace],
+        ['loan-repay-period', periods - grace, valid && supportsGrace]
+      ]) {
+        byId(id + '-row').hidden = !visible;
+        showMoney(id, value);
+      }
       loanCopy.disabled = !valid;
-      byId('loan-note').textContent = `${loanResultText[method].description} 고정금리·월 납입 기준이에요.`;
+      const note = hasGrace ? '거치기간에는 이자만 납부해요. 거치 종료 후 ' : '';
+      byId('loan-note').textContent = `${note}${loanResultText[method].description} 고정금리·월 납입 기준이에요.`;
 
       installments = loan?.rows ?? [];
+      byId('schedule-phase').hidden = !hasGrace;
       scheduleDownload.disabled = !valid;
       if (installments.length <= 12) showFullSchedule = false;
       renderSchedule();
@@ -1226,10 +1305,19 @@
     setupCopy(loanCopy, () => {
       const details = [...loanResultDetails.children]
         .filter((row) => !row.hidden)
-        .map((row) => moneyCopyLine(row.querySelector('dt').textContent, row.querySelector('output').id));
+        .map((row) => {
+          const output = row.querySelector('output');
+          return `${row.querySelector('dt').textContent}: ${output.value}${output.dataset.unit ?? '원'}`;
+        });
       return [moneyCopyLine(loanPrimaryLabel.textContent, 'loan-primary'), ...details].join('\n');
     });
-    [principal, annualRate, years, months].forEach((input) => onNumberInput(input, updateLoan));
+    [principal, annualRate, years, months, graceYears, graceMonths].forEach((input) => onNumberInput(input, updateLoan));
+    gracePresets.forEach((button) => button.addEventListener('click', () => {
+      const selected = Number(button.dataset.grace);
+      graceYears.value = Math.floor(selected / 12) || '';
+      graceMonths.value = selected % 12 || '';
+      updateLoan();
+    }));
     setupAmountChips('principal-chips', principal,
       () => readPrincipal(Number(principalUnit.value)),
       (won) => principalFormat.format(won / Number(principalUnit.value)),

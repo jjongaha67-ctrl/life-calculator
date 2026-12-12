@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = `life-calculator:${scope}:`;
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const indexUrl = new URL('index.html', scope);
 const manifestUrl = new URL('manifest.json', scope);
 const scopePath = new URL(scope).pathname;
